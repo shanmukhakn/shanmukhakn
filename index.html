@@ -1,0 +1,1384 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Shanmukha Creations — Cinematography · Direction · VFX · Editing</title>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@300;400;500;600&family=Cormorant+Garamond:ital,wght@0,300;1,300&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --black:   #080808;
+      --card:    #111111;
+      --border:  #222222;
+      --silver:  #C0C0C0;
+      --bright:  #E8E8E8;
+      --muted:   #666666;
+      --white:   #F5F5F5;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--black);
+      color: var(--bright);
+      font-family: 'Inter', sans-serif;
+      font-weight: 300;
+      overflow-x: hidden;
+      cursor: none;
+    }
+
+    /* ── GRAIN OVERLAY ── */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: 9999;
+      opacity: 0.35;
+    }
+
+    /* ── CUSTOM CURSOR ── */
+    #cursor {
+      position: fixed;
+      width: 10px; height: 10px;
+      background: var(--silver);
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 10000;
+      transform: translate(-50%, -50%);
+      transition: transform 0.1s ease, width 0.2s ease, height 0.2s ease, opacity 0.2s ease;
+      mix-blend-mode: difference;
+    }
+
+    #cursor-ring {
+      position: fixed;
+      width: 36px; height: 36px;
+      border: 1px solid rgba(192,192,192,0.5);
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 10000;
+      transform: translate(-50%, -50%);
+      transition: left 0.12s ease, top 0.12s ease, width 0.2s ease, height 0.2s ease;
+    }
+
+    body:has(a:hover) #cursor,
+    body:has(button:hover) #cursor { width: 18px; height: 18px; }
+    body:has(a:hover) #cursor-ring,
+    body:has(button:hover) #cursor-ring { width: 56px; height: 56px; }
+
+    /* ── NAV ── */
+    nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 1.6rem 3rem;
+      background: linear-gradient(to bottom, rgba(8,8,8,0.95), transparent);
+    }
+
+    .nav-logo {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 1.4rem;
+      letter-spacing: 0.12em;
+      color: var(--white);
+      text-decoration: none;
+    }
+
+    .nav-logo span { color: var(--silver); }
+
+    .nav-links {
+      display: flex;
+      gap: 2.5rem;
+      list-style: none;
+    }
+
+    .nav-links a {
+      font-size: 0.7rem;
+      font-weight: 500;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--muted);
+      text-decoration: none;
+      transition: color 0.2s;
+    }
+
+    .nav-links a:hover { color: var(--silver); }
+
+    .nav-cta {
+      font-size: 0.7rem;
+      font-weight: 500;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--black);
+      background: var(--silver);
+      padding: 0.6rem 1.4rem;
+      border-radius: 2px;
+      text-decoration: none;
+      transition: background 0.2s, color 0.2s;
+    }
+
+    .nav-cta:hover { background: var(--white); }
+
+    .nav-mobile-btn {
+      display: none;
+      background: none;
+      border: none;
+      color: var(--silver);
+      font-size: 1.4rem;
+      cursor: pointer;
+    }
+
+    /* ── TICKER ── */
+    .ticker {
+      position: fixed;
+      bottom: 0; left: 0; right: 0;
+      z-index: 100;
+      background: var(--silver);
+      overflow: hidden;
+      height: 32px;
+      display: flex;
+      align-items: center;
+    }
+
+    .ticker-track {
+      display: flex;
+      gap: 0;
+      animation: ticker 25s linear infinite;
+      white-space: nowrap;
+    }
+
+    .ticker-item {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 0.75rem;
+      letter-spacing: 0.25em;
+      color: var(--black);
+      padding: 0 2.5rem;
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .ticker-item::after {
+      content: '◆';
+      font-size: 0.5rem;
+      color: rgba(0,0,0,0.4);
+    }
+
+    @keyframes ticker {
+      from { transform: translateX(0); }
+      to   { transform: translateX(-50%); }
+    }
+
+    /* ── HERO ── */
+    .hero {
+      position: relative;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      justify-content: flex-end;
+      padding: 0 3rem 6rem;
+      overflow: hidden;
+    }
+
+    .hero-bg {
+      position: absolute;
+      inset: 0;
+      background:
+        linear-gradient(to top, rgba(8,8,8,1) 0%, rgba(8,8,8,0.3) 50%, rgba(8,8,8,0.7) 100%),
+        linear-gradient(135deg, #0a0a0a 0%, #1a1a1a 50%, #0d0d0d 100%);
+    }
+
+    /* Cinematic aspect ratio lines */
+    .hero-bars {
+      position: absolute;
+      left: 0; right: 0;
+      height: 80px;
+      background: var(--black);
+      z-index: 1;
+    }
+    .hero-bars.top { top: 0; }
+    .hero-bars.bottom { bottom: 32px; }
+
+    .hero-content {
+      position: relative;
+      z-index: 2;
+    }
+
+    .hero-eyebrow {
+      font-size: 0.65rem;
+      font-weight: 500;
+      letter-spacing: 0.4em;
+      text-transform: uppercase;
+      color: var(--silver);
+      margin-bottom: 1.2rem;
+      opacity: 0;
+      animation: fadeUp 1s ease forwards 0.5s;
+    }
+
+    .hero-title {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(5rem, 14vw, 11rem);
+      line-height: 0.92;
+      letter-spacing: 0.03em;
+      color: var(--white);
+      opacity: 0;
+      animation: fadeUp 1s ease forwards 0.8s;
+    }
+
+    .hero-title .silver { color: var(--silver); }
+
+    .hero-title .italic-sub {
+      font-family: 'Cormorant Garamond', serif;
+      font-style: italic;
+      font-size: clamp(2rem, 5vw, 4rem);
+      font-weight: 300;
+      display: block;
+      color: var(--silver);
+      letter-spacing: 0.08em;
+      margin-top: 0.5rem;
+    }
+
+    .hero-meta {
+      display: flex;
+      align-items: center;
+      gap: 3rem;
+      margin-top: 2.5rem;
+      opacity: 0;
+      animation: fadeUp 1s ease forwards 1.2s;
+    }
+
+    .hero-stat { text-align: left; }
+    .hero-stat-num {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 2.2rem;
+      letter-spacing: 0.05em;
+      color: var(--silver);
+      line-height: 1;
+    }
+    .hero-stat-label {
+      font-size: 0.6rem;
+      font-weight: 500;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-top: 0.2rem;
+    }
+
+    .hero-divider {
+      width: 1px;
+      height: 40px;
+      background: var(--border);
+    }
+
+    .hero-scroll {
+      position: absolute;
+      right: 3rem;
+      bottom: 5rem;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.5rem;
+      opacity: 0;
+      animation: fadeUp 1s ease forwards 1.6s;
+      color: var(--muted);
+      font-size: 0.6rem;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      writing-mode: vertical-rl;
+    }
+
+    .hero-scroll-line {
+      width: 1px;
+      height: 50px;
+      background: linear-gradient(to bottom, var(--silver), transparent);
+    }
+
+    /* ── ABOUT ── */
+    .about {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0;
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 8rem 3rem;
+    }
+
+    .about-left {
+      padding-right: 5rem;
+      border-right: 1px solid var(--border);
+    }
+
+    .about-right {
+      padding-left: 5rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .section-label {
+      font-size: 0.62rem;
+      font-weight: 500;
+      letter-spacing: 0.4em;
+      text-transform: uppercase;
+      color: var(--silver);
+      margin-bottom: 1.5rem;
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .section-label::before {
+      content: '';
+      display: block;
+      width: 30px;
+      height: 1px;
+      background: var(--silver);
+    }
+
+    .about-heading {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(3rem, 6vw, 5rem);
+      letter-spacing: 0.04em;
+      line-height: 0.95;
+      color: var(--white);
+      margin-bottom: 2rem;
+    }
+
+    .about-body {
+      font-size: 0.95rem;
+      line-height: 1.9;
+      color: var(--muted);
+      margin-bottom: 1.5rem;
+    }
+
+    .about-body strong { color: var(--bright); font-weight: 400; }
+
+    .about-skills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+      margin-top: 2rem;
+    }
+
+    .skill-tag {
+      font-size: 0.65rem;
+      font-weight: 500;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--silver);
+      border: 1px solid var(--border);
+      padding: 0.4rem 0.9rem;
+      border-radius: 2px;
+    }
+
+    /* ── WORKS / PORTFOLIO ── */
+    .works {
+      padding: 6rem 3rem 8rem;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .works-header {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      margin-bottom: 3rem;
+      padding-bottom: 1.5rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .works-title {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(3rem, 7vw, 5.5rem);
+      letter-spacing: 0.04em;
+      line-height: 1;
+      color: var(--white);
+    }
+
+    /* TABS */
+    .works-tabs {
+      display: flex;
+      gap: 0;
+      border: 1px solid var(--border);
+      border-radius: 3px;
+      overflow: hidden;
+    }
+
+    .tab-btn {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      font-family: 'Inter', sans-serif;
+      font-size: 0.62rem;
+      font-weight: 500;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      padding: 0.6rem 1.1rem;
+      cursor: pointer;
+      transition: background 0.2s, color 0.2s;
+      border-right: 1px solid var(--border);
+    }
+
+    .tab-btn:last-child { border-right: none; }
+    .tab-btn.active { background: var(--silver); color: var(--black); }
+    .tab-btn:not(.active):hover { color: var(--silver); }
+
+    /* TAB PANELS */
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    /* GRID */
+    .works-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1px;
+      background: var(--border);
+    }
+
+    .work-card {
+      background: var(--black);
+      position: relative;
+      overflow: hidden;
+      aspect-ratio: 16/10;
+      display: flex;
+      align-items: flex-end;
+      padding: 1.5rem;
+      cursor: pointer;
+    }
+
+    .work-card-bg {
+      position: absolute;
+      inset: 0;
+      background: var(--card);
+      transition: transform 0.5s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .work-card:hover .work-card-bg { transform: scale(1.05); }
+
+    .work-card-icon {
+      font-size: 3rem;
+      opacity: 0.08;
+      transition: opacity 0.3s;
+    }
+
+    .work-card:hover .work-card-icon { opacity: 0.15; }
+
+    .work-card-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to top, rgba(8,8,8,0.95) 0%, transparent 60%);
+    }
+
+    .work-card-content {
+      position: relative;
+      z-index: 2;
+    }
+
+    .work-card-cat {
+      font-size: 0.55rem;
+      font-weight: 500;
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      color: var(--silver);
+      margin-bottom: 0.3rem;
+    }
+
+    .work-card-title {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 1.3rem;
+      letter-spacing: 0.06em;
+      color: var(--white);
+      line-height: 1;
+    }
+
+    .work-card-year {
+      font-size: 0.6rem;
+      color: var(--muted);
+      margin-top: 0.2rem;
+    }
+
+    .work-card-arrow {
+      position: absolute;
+      top: 1.2rem;
+      right: 1.2rem;
+      z-index: 2;
+      width: 32px; height: 32px;
+      border: 1px solid rgba(192,192,192,0.2);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--silver);
+      font-size: 0.7rem;
+      opacity: 0;
+      transform: translateY(4px);
+      transition: opacity 0.3s, transform 0.3s;
+    }
+
+    .work-card:hover .work-card-arrow { opacity: 1; transform: translateY(0); }
+
+    /* ── SERVICES ── */
+    .services {
+      padding: 6rem 3rem 8rem;
+      border-top: 1px solid var(--border);
+    }
+
+    .services-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .services-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 1px;
+      background: var(--border);
+      margin-top: 4rem;
+    }
+
+    .service-card {
+      background: var(--black);
+      padding: 2.5rem 2rem;
+      transition: background 0.3s;
+    }
+
+    .service-card:hover { background: var(--card); }
+
+    .service-num {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 3.5rem;
+      color: var(--border);
+      line-height: 1;
+      margin-bottom: 1.5rem;
+      transition: color 0.3s;
+    }
+
+    .service-card:hover .service-num { color: var(--silver); }
+
+    .service-icon {
+      font-size: 1.6rem;
+      margin-bottom: 1rem;
+      display: block;
+    }
+
+    .service-name {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 1.6rem;
+      letter-spacing: 0.06em;
+      color: var(--white);
+      margin-bottom: 0.8rem;
+    }
+
+    .service-desc {
+      font-size: 0.82rem;
+      line-height: 1.75;
+      color: var(--muted);
+    }
+
+    .service-list {
+      margin-top: 1.2rem;
+      list-style: none;
+    }
+
+    .service-list li {
+      font-size: 0.72rem;
+      color: var(--muted);
+      padding: 0.3rem 0;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .service-list li::before {
+      content: '—';
+      color: var(--silver);
+      font-size: 0.6rem;
+    }
+
+    /* ── CTA BAND ── */
+    .cta-band {
+      background: var(--silver);
+      padding: 4rem 3rem;
+      text-align: center;
+    }
+
+    .cta-band-title {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(2.5rem, 6vw, 4.5rem);
+      letter-spacing: 0.06em;
+      color: var(--black);
+      margin-bottom: 0.5rem;
+    }
+
+    .cta-band-sub {
+      font-size: 0.85rem;
+      color: rgba(0,0,0,0.5);
+      margin-bottom: 2rem;
+      letter-spacing: 0.05em;
+    }
+
+    .cta-band-btn {
+      display: inline-block;
+      background: var(--black);
+      color: var(--silver);
+      font-family: 'Inter', sans-serif;
+      font-size: 0.72rem;
+      font-weight: 500;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      padding: 1rem 2.5rem;
+      text-decoration: none;
+      border-radius: 2px;
+      transition: background 0.2s, color 0.2s;
+    }
+
+    .cta-band-btn:hover { background: #111; color: var(--white); }
+
+    /* ── CONTACT ── */
+    .contact {
+      padding: 8rem 3rem 10rem;
+      max-width: 1200px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1fr 1.2fr;
+      gap: 6rem;
+    }
+
+    .contact-left {}
+
+    .contact-heading {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(3rem, 7vw, 5.5rem);
+      letter-spacing: 0.04em;
+      line-height: 0.95;
+      color: var(--white);
+      margin-bottom: 1.5rem;
+      margin-top: 1rem;
+    }
+
+    .contact-body {
+      font-size: 0.9rem;
+      line-height: 1.8;
+      color: var(--muted);
+      margin-bottom: 2.5rem;
+    }
+
+    .contact-info {
+      display: flex;
+      flex-direction: column;
+      gap: 1.2rem;
+    }
+
+    .contact-info-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 1rem;
+    }
+
+    .contact-info-icon {
+      width: 36px; height: 36px;
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.85rem;
+      flex-shrink: 0;
+      border-radius: 2px;
+    }
+
+    .contact-info-label {
+      font-size: 0.6rem;
+      font-weight: 500;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 0.2rem;
+    }
+
+    .contact-info-val {
+      font-size: 0.9rem;
+      color: var(--bright);
+    }
+
+    .contact-info-val a {
+      color: inherit;
+      text-decoration: none;
+      transition: color 0.2s;
+    }
+
+    .contact-info-val a:hover { color: var(--silver); }
+
+    /* FORM */
+    .contact-form {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+    }
+
+    .form-label {
+      font-size: 0.6rem;
+      font-weight: 500;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .form-input, .form-select, .form-textarea {
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--bright);
+      font-family: 'Inter', sans-serif;
+      font-size: 0.88rem;
+      font-weight: 300;
+      padding: 0.85rem 1rem;
+      border-radius: 2px;
+      outline: none;
+      transition: border-color 0.2s;
+      width: 100%;
+    }
+
+    .form-input:focus, .form-select:focus, .form-textarea:focus {
+      border-color: var(--silver);
+    }
+
+    .form-select { appearance: none; cursor: pointer; }
+
+    .form-textarea { resize: vertical; min-height: 130px; }
+
+    .form-input::placeholder, .form-textarea::placeholder {
+      color: var(--muted);
+      font-size: 0.82rem;
+    }
+
+    .form-submit {
+      background: var(--silver);
+      color: var(--black);
+      border: none;
+      font-family: 'Inter', sans-serif;
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      padding: 1rem 2rem;
+      border-radius: 2px;
+      cursor: pointer;
+      transition: background 0.2s;
+      margin-top: 0.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.6rem;
+    }
+
+    .form-submit:hover { background: var(--white); }
+
+    .form-msg {
+      font-size: 0.8rem;
+      padding: 0.8rem 1rem;
+      border-radius: 2px;
+      display: none;
+    }
+
+    .form-msg.success { background: rgba(100,200,100,0.1); border: 1px solid rgba(100,200,100,0.3); color: #90ee90; display: block; }
+    .form-msg.error   { background: rgba(200,80,80,0.1);  border: 1px solid rgba(200,80,80,0.3);  color: #ff9090; display: block; }
+
+    /* ── FOOTER ── */
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 2rem 3rem 4rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      max-width: 100%;
+    }
+
+    .footer-logo {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 1.1rem;
+      letter-spacing: 0.12em;
+      color: var(--muted);
+    }
+
+    .footer-copy {
+      font-size: 0.65rem;
+      color: var(--muted);
+      letter-spacing: 0.1em;
+    }
+
+    .footer-links {
+      display: flex;
+      gap: 1.5rem;
+      list-style: none;
+    }
+
+    .footer-links a {
+      font-size: 0.65rem;
+      color: var(--muted);
+      text-decoration: none;
+      letter-spacing: 0.1em;
+      transition: color 0.2s;
+    }
+
+    .footer-links a:hover { color: var(--silver); }
+
+    /* ── ANIMATIONS ── */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(24px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .reveal {
+      opacity: 0;
+      transform: translateY(30px);
+      transition: opacity 0.8s ease, transform 0.8s ease;
+    }
+    .reveal.visible { opacity: 1; transform: translateY(0); }
+
+    /* ── MOBILE NAV ── */
+    .mobile-menu {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(8,8,8,0.98);
+      z-index: 200;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2rem;
+    }
+    .mobile-menu.open { display: flex; }
+    .mobile-menu a {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 2.5rem;
+      letter-spacing: 0.1em;
+      color: var(--white);
+      text-decoration: none;
+    }
+    .mobile-close {
+      position: absolute;
+      top: 1.6rem; right: 2rem;
+      background: none; border: none;
+      color: var(--silver); font-size: 1.5rem; cursor: pointer;
+    }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 900px) {
+      nav { padding: 1.2rem 1.5rem; }
+      .nav-links, .nav-cta { display: none; }
+      .nav-mobile-btn { display: block; }
+      .hero { padding: 0 1.5rem 5rem; }
+      .hero-bars { height: 50px; }
+      .hero-scroll { display: none; }
+      .about { grid-template-columns: 1fr; padding: 4rem 1.5rem; }
+      .about-left { border-right: none; border-bottom: 1px solid var(--border); padding-right: 0; padding-bottom: 3rem; margin-bottom: 3rem; }
+      .about-right { padding-left: 0; }
+      .works { padding: 4rem 1.5rem; }
+      .works-header { flex-direction: column; align-items: flex-start; gap: 1.5rem; }
+      .works-grid { grid-template-columns: 1fr 1fr; }
+      .services { padding: 4rem 1.5rem; }
+      .services-grid { grid-template-columns: 1fr 1fr; }
+      .contact { grid-template-columns: 1fr; gap: 3rem; padding: 4rem 1.5rem 6rem; }
+      footer { flex-direction: column; gap: 1rem; text-align: center; padding: 2rem 1.5rem 4rem; }
+    }
+
+    @media (max-width: 560px) {
+      .works-grid { grid-template-columns: 1fr; }
+      .services-grid { grid-template-columns: 1fr; }
+      .form-row { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Cursor -->
+  <div id="cursor"></div>
+  <div id="cursor-ring"></div>
+
+  <!-- Mobile Menu -->
+  <div class="mobile-menu" id="mobileMenu">
+    <button class="mobile-close" id="mobileClose">✕</button>
+    <a href="#about" onclick="closeMobile()">About</a>
+    <a href="#works" onclick="closeMobile()">Works</a>
+    <a href="#services" onclick="closeMobile()">Services</a>
+    <a href="#contact" onclick="closeMobile()">Contact</a>
+  </div>
+
+  <!-- Nav -->
+  <nav>
+    <a href="#" class="nav-logo">Shanmukha <span>Creations</span></a>
+    <ul class="nav-links">
+      <li><a href="#about">About</a></li>
+      <li><a href="#works">Works</a></li>
+      <li><a href="#services">Services</a></li>
+      <li><a href="#contact">Contact</a></li>
+    </ul>
+    <a href="#contact" class="nav-cta">Hire Me</a>
+    <button class="nav-mobile-btn" id="mobileOpen">☰</button>
+  </nav>
+
+  <!-- Ticker -->
+  <div class="ticker">
+    <div class="ticker-track">
+      <span class="ticker-item">Cinematography</span>
+      <span class="ticker-item">Direction</span>
+      <span class="ticker-item">VFX</span>
+      <span class="ticker-item">Editing</span>
+      <span class="ticker-item">Shanmukha Creations</span>
+      <span class="ticker-item">Visual Storytelling</span>
+      <span class="ticker-item">Cinematic Excellence</span>
+      <span class="ticker-item">Frame by Frame</span>
+      <span class="ticker-item">Cinematography</span>
+      <span class="ticker-item">Direction</span>
+      <span class="ticker-item">VFX</span>
+      <span class="ticker-item">Editing</span>
+      <span class="ticker-item">Shanmukha Creations</span>
+      <span class="ticker-item">Visual Storytelling</span>
+      <span class="ticker-item">Cinematic Excellence</span>
+      <span class="ticker-item">Frame by Frame</span>
+    </div>
+  </div>
+
+  <!-- Hero -->
+  <section class="hero" id="home">
+    <div class="hero-bg"></div>
+    <div class="hero-bars top"></div>
+    <div class="hero-bars bottom"></div>
+    <div class="hero-content">
+      <p class="hero-eyebrow">Shanmukha Creations · Est. [YEAR]</p>
+      <h1 class="hero-title">
+        Crafting
+        <br>Cinematic
+        <br><span class="silver">Worlds</span>
+        <span class="italic-sub">frame by frame.</span>
+      </h1>
+      <div class="hero-meta">
+        <div class="hero-stat">
+          <div class="hero-stat-num">[X]+</div>
+          <div class="hero-stat-label">Projects</div>
+        </div>
+        <div class="hero-divider"></div>
+        <div class="hero-stat">
+          <div class="hero-stat-num">[X]+</div>
+          <div class="hero-stat-label">Years Experience</div>
+        </div>
+        <div class="hero-divider"></div>
+        <div class="hero-stat">
+          <div class="hero-stat-num">[X]+</div>
+          <div class="hero-stat-label">Happy Clients</div>
+        </div>
+      </div>
+    </div>
+    <div class="hero-scroll">
+      <span class="hero-scroll-line"></span>
+      Scroll
+    </div>
+  </section>
+
+  <!-- About -->
+  <section class="about reveal" id="about">
+    <div class="about-left">
+      <p class="section-label">The Filmmaker</p>
+      <h2 class="about-heading">About<br>Shanmukha</h2>
+      <p class="about-body">
+        <strong>[YOUR NAME]</strong> is a filmmaker and visual artist based in <strong>[YOUR CITY]</strong>, specializing in cinematic storytelling across cinematography, direction, VFX, and editing.
+      </p>
+      <p class="about-body">
+        With a keen eye for detail and a passion for pushing creative boundaries, every frame is crafted with intention. From intimate short films to large-scale commercial productions — Shanmukha Creations delivers visual excellence.
+      </p>
+      <div class="about-skills">
+        <span class="skill-tag">Cinematography</span>
+        <span class="skill-tag">Direction</span>
+        <span class="skill-tag">VFX</span>
+        <span class="skill-tag">Color Grading</span>
+        <span class="skill-tag">Editing</span>
+        <span class="skill-tag">Motion Graphics</span>
+        <span class="skill-tag">Short Films</span>
+        <span class="skill-tag">Commercials</span>
+      </div>
+    </div>
+    <div class="about-right">
+      <p class="section-label">Philosophy</p>
+      <p class="about-body" style="font-family:'Cormorant Garamond',serif; font-style:italic; font-size:1.4rem; line-height:1.6; color:var(--bright);">
+        "Every story deserves to be told beautifully. Every frame is a canvas. Every edit is a heartbeat."
+      </p>
+      <p class="about-body" style="margin-top:1.5rem;">
+        Based in <strong>[YOUR CITY]</strong>, available for projects across India and internationally.
+      </p>
+    </div>
+  </section>
+
+  <!-- Works -->
+  <section class="works reveal" id="works">
+    <div class="works-header">
+      <div>
+        <p class="section-label">Selected Works</p>
+        <h2 class="works-title">Portfolio</h2>
+      </div>
+      <div class="works-tabs">
+        <button class="tab-btn active" data-tab="all">All</button>
+        <button class="tab-btn" data-tab="cine">Cinematography</button>
+        <button class="tab-btn" data-tab="dir">Direction</button>
+        <button class="tab-btn" data-tab="vfx">VFX</button>
+        <button class="tab-btn" data-tab="edit">Editing</button>
+      </div>
+    </div>
+
+    <!-- ALL -->
+    <div class="tab-panel active" id="tab-all">
+      <div class="works-grid">
+        <div class="work-card">
+          <div class="work-card-bg"><span class="work-card-icon">🎬</span></div>
+          <div class="work-card-overlay"></div>
+          <div class="work-card-arrow">↗</div>
+          <div class="work-card-content">
+            <p class="work-card-cat">Cinematography</p>
+            <p class="work-card-title">[Project Name]</p>
+            <p class="work-card-year">[Year]</p>
+          </div>
+        </div>
+        <div class="work-card">
+          <div class="work-card-bg"><span class="work-card-icon">🎥</span></div>
+          <div class="work-card-overlay"></div>
+          <div class="work-card-arrow">↗</div>
+          <div class="work-card-content">
+            <p class="work-card-cat">Direction</p>
+            <p class="work-card-title">[Project Name]</p>
+            <p class="work-card-year">[Year]</p>
+          </div>
+        </div>
+        <div class="work-card">
+          <div class="work-card-bg"><span class="work-card-icon">✨</span></div>
+          <div class="work-card-overlay"></div>
+          <div class="work-card-arrow">↗</div>
+          <div class="work-card-content">
+            <p class="work-card-cat">VFX</p>
+            <p class="work-card-title">[Project Name]</p>
+            <p class="work-card-year">[Year]</p>
+          </div>
+        </div>
+        <div class="work-card">
+          <div class="work-card-bg"><span class="work-card-icon">✂️</span></div>
+          <div class="work-card-overlay"></div>
+          <div class="work-card-arrow">↗</div>
+          <div class="work-card-content">
+            <p class="work-card-cat">Editing</p>
+            <p class="work-card-title">[Project Name]</p>
+            <p class="work-card-year">[Year]</p>
+          </div>
+        </div>
+        <div class="work-card">
+          <div class="work-card-bg"><span class="work-card-icon">🎬</span></div>
+          <div class="work-card-overlay"></div>
+          <div class="work-card-arrow">↗</div>
+          <div class="work-card-content">
+            <p class="work-card-cat">Cinematography</p>
+            <p class="work-card-title">[Project Name]</p>
+            <p class="work-card-year">[Year]</p>
+          </div>
+        </div>
+        <div class="work-card">
+          <div class="work-card-bg"><span class="work-card-icon">🎥</span></div>
+          <div class="work-card-overlay"></div>
+          <div class="work-card-arrow">↗</div>
+          <div class="work-card-content">
+            <p class="work-card-cat">Direction</p>
+            <p class="work-card-title">[Project Name]</p>
+            <p class="work-card-year">[Year]</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CINE -->
+    <div class="tab-panel" id="tab-cine">
+      <div class="works-grid">
+        <div class="work-card"><div class="work-card-bg"><span class="work-card-icon">🎬</span></div><div class="work-card-overlay"></div><div class="work-card-arrow">↗</div><div class="work-card-content"><p class="work-card-cat">Cinematography</p><p class="work-card-title">[Project Name]</p><p class="work-card-year">[Year]</p></div></div>
+        <div class="work-card"><div class="work-card-bg"><span class="work-card-icon">🎬</span></div><div class="work-card-overlay"></div><div class="work-card-arrow">↗</div><div class="work-card-content"><p class="work-card-cat">Cinematography</p><p class="work-card-title">[Project Name]</p><p class="work-card-year">[Year]</p></div></div>
+        <div class="work-card"><div class="work-card-bg"><span class="work-card-icon">🎬</span></div><div class="work-card-overlay"></div><div class="work-card-arrow">↗</div><div class="work-card-content"><p class="work-card-cat">Cinematography</p><p class="work-card-title">[Project Name]</p><p class="work-card-year">[Year]</p></div></div>
+      </div>
+    </div>
+
+    <!-- DIR -->
+    <div class="tab-panel" id="tab-dir">
+      <div class="works-grid">
+        <div class="work-card"><div class="work-card-bg"><span class="work-card-icon">🎥</span></div><div class="work-card-overlay"></div><div class="work-card-arrow">↗</div><div class="work-card-content"><p class="work-card-cat">Direction</p><p class="work-card-title">[Project Name]</p><p class="work-card-year">[Year]</p></div></div>
+        <div class="work-card"><div class="work-card-bg"><span class="work-card-icon">🎥</span></div><div class="work-card-overlay"></div><div class="work-card-arrow">↗</div><div class="work-card-content"><p class="work-card-cat">Direction</p><p class="work-card-title">[Project Name]</p><p class="work-card-year">[Year]</p></div></div>
+      </div>
+    </div>
+
+    <!-- VFX -->
+    <div class="tab-panel" id="tab-vfx">
+      <div class="works-grid">
+        <div class="work-card"><div class="work-card-bg"><span class="work-card-icon">✨</span></div><div class="work-card-overlay"></div><div class="work-card-arrow">↗</div><div class="work-card-content"><p class="work-card-cat">VFX</p><p class="work-card-title">[Project Name]</p><p class="work-card-year">[Year]</p></div></div>
+        <div class="work-card"><div class="work-card-bg"><span class="work-card-icon">✨</span></div><div class="work-card-overlay"></div><div class="work-card-arrow">↗</div><div class="work-card-content"><p class="work-card-cat">VFX</p><p class="work-card-title">[Project Name]</p><p class="work-card-year">[Year]</p></div></div>
+      </div>
+    </div>
+
+    <!-- EDIT -->
+    <div class="tab-panel" id="tab-edit">
+      <div class="works-grid">
+        <div class="work-card"><div class="work-card-bg"><span class="work-card-icon">✂️</span></div><div class="work-card-overlay"></div><div class="work-card-arrow">↗</div><div class="work-card-content"><p class="work-card-cat">Editing</p><p class="work-card-title">[Project Name]</p><p class="work-card-year">[Year]</p></div></div>
+        <div class="work-card"><div class="work-card-bg"><span class="work-card-icon">✂️</span></div><div class="work-card-overlay"></div><div class="work-card-arrow">↗</div><div class="work-card-content"><p class="work-card-cat">Editing</p><p class="work-card-title">[Project Name]</p><p class="work-card-year">[Year]</p></div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Services -->
+  <section class="services reveal" id="services">
+    <div class="services-inner">
+      <p class="section-label">What I Do</p>
+      <h2 class="works-title">Services</h2>
+      <div class="services-grid">
+        <div class="service-card">
+          <div class="service-num">01</div>
+          <span class="service-icon">🎬</span>
+          <p class="service-name">Cinematography</p>
+          <p class="service-desc">Visual storytelling through light, composition, and motion. Every frame crafted with intention.</p>
+          <ul class="service-list">
+            <li>Feature Films</li>
+            <li>Short Films</li>
+            <li>Music Videos</li>
+            <li>Commercials</li>
+            <li>Documentaries</li>
+          </ul>
+        </div>
+        <div class="service-card">
+          <div class="service-num">02</div>
+          <span class="service-icon">🎥</span>
+          <p class="service-name">Direction</p>
+          <p class="service-desc">Bringing scripts to life with vision, creativity, and a deep understanding of narrative.</p>
+          <ul class="service-list">
+            <li>Short Films</li>
+            <li>Brand Films</li>
+            <li>Music Videos</li>
+            <li>Ad Films</li>
+            <li>Web Series</li>
+          </ul>
+        </div>
+        <div class="service-card">
+          <div class="service-num">03</div>
+          <span class="service-icon">✨</span>
+          <p class="service-name">VFX</p>
+          <p class="service-desc">Creating impossible worlds and stunning visual effects that enhance the story.</p>
+          <ul class="service-list">
+            <li>Compositing</li>
+            <li>Motion Graphics</li>
+            <li>Color Grading</li>
+            <li>Visual Effects</li>
+            <li>3D Integration</li>
+          </ul>
+        </div>
+        <div class="service-card">
+          <div class="service-num">04</div>
+          <span class="service-icon">✂️</span>
+          <p class="service-name">Editing</p>
+          <p class="service-desc">Precision cuts and rhythmic pacing that keep audiences gripped from first frame to last.</p>
+          <ul class="service-list">
+            <li>Film Editing</li>
+            <li>Sound Design</li>
+            <li>Color Correction</li>
+            <li>Reels & Trailers</li>
+            <li>Social Content</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA Band -->
+  <div class="cta-band reveal">
+    <h2 class="cta-band-title">Ready to Create Something Extraordinary?</h2>
+    <p class="cta-band-sub">Let's tell your story the cinematic way.</p>
+    <a href="#contact" class="cta-band-btn">Start a Project →</a>
+  </div>
+
+  <!-- Contact -->
+  <section class="contact reveal" id="contact">
+    <div class="contact-left">
+      <p class="section-label">Get In Touch</p>
+      <h2 class="contact-heading">Let's Work<br>Together</h2>
+      <p class="contact-body">Have a project in mind? Whether it's a feature film, commercial, music video, or anything in between — I'd love to hear about it.</p>
+      <div class="contact-info">
+        <div class="contact-info-item">
+          <div class="contact-info-icon">📞</div>
+          <div>
+            <div class="contact-info-label">Phone / WhatsApp</div>
+            <div class="contact-info-val"><a href="tel:+91XXXXXXXXXX">+91 [YOUR PHONE]</a></div>
+          </div>
+        </div>
+        <div class="contact-info-item">
+          <div class="contact-info-icon">✉️</div>
+          <div>
+            <div class="contact-info-label">Email</div>
+            <div class="contact-info-val"><a href="mailto:your@email.com">[YOUR EMAIL]</a></div>
+          </div>
+        </div>
+        <div class="contact-info-item">
+          <div class="contact-info-icon">📍</div>
+          <div>
+            <div class="contact-info-label">Based In</div>
+            <div class="contact-info-val">[YOUR CITY], India</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div>
+      <p class="section-label">Send a Message</p>
+      <form class="contact-form" id="contactForm">
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Your Name</label>
+            <input class="form-input" type="text" placeholder="John Doe" required id="fname"/>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Phone Number</label>
+            <input class="form-input" type="tel" placeholder="+91 00000 00000" id="fphone"/>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Email Address</label>
+          <input class="form-input" type="email" placeholder="you@email.com" required id="femail"/>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Project Type</label>
+          <select class="form-select" id="ftype">
+            <option value="" disabled selected>Select a service</option>
+            <option>Cinematography</option>
+            <option>Direction</option>
+            <option>VFX</option>
+            <option>Editing</option>
+            <option>Multiple Services</option>
+            <option>Other</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Tell Me About Your Project</label>
+          <textarea class="form-textarea" placeholder="Describe your project, timeline, budget..." id="fmsg" required></textarea>
+        </div>
+        <div class="form-msg" id="formMsg"></div>
+        <button type="submit" class="form-submit" id="formBtn">
+          <span id="btnText">Send Message</span>
+          <span>→</span>
+        </button>
+      </form>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer>
+    <span class="footer-logo">Shanmukha Creations</span>
+    <span class="footer-copy">© 2025 Shanmukha Creations. All rights reserved.</span>
+    <ul class="footer-links">
+      <li><a href="#home">Home</a></li>
+      <li><a href="#works">Works</a></li>
+      <li><a href="#contact">Contact</a></li>
+    </ul>
+  </footer>
+
+  <!-- EmailJS -->
+  <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+  <script>
+    emailjs.init('aPY9JypVMnzBrltqR');
+
+    const EJS_SERVICE  = 'service_zy5eu6f';
+    const EJS_TEMPLATE = 'template_ddslyjt';
+
+    /* ── Cursor ── */
+    const cur = document.getElementById('cursor');
+    const ring = document.getElementById('cursor-ring');
+    document.addEventListener('mousemove', e => {
+      cur.style.left  = e.clientX + 'px';
+      cur.style.top   = e.clientY + 'px';
+      ring.style.left = e.clientX + 'px';
+      ring.style.top  = e.clientY + 'px';
+    });
+
+    /* ── Mobile nav ── */
+    document.getElementById('mobileOpen').addEventListener('click', () =>
+      document.getElementById('mobileMenu').classList.add('open'));
+    document.getElementById('mobileClose').addEventListener('click', () =>
+      document.getElementById('mobileMenu').classList.remove('open'));
+    function closeMobile() {
+      document.getElementById('mobileMenu').classList.remove('open');
+    }
+
+    /* ── Tabs ── */
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
+      });
+    });
+
+    /* ── Scroll reveal ── */
+    const obs = new IntersectionObserver(entries => {
+      entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+    }, { threshold: 0.1 });
+    document.querySelectorAll('.reveal').forEach(el => obs.observe(el));
+
+    /* ── Contact form ── */
+    document.getElementById('contactForm').addEventListener('submit', async e => {
+      e.preventDefault();
+      const btn  = document.getElementById('formBtn');
+      const text = document.getElementById('btnText');
+      const msg  = document.getElementById('formMsg');
+      btn.disabled = true;
+      text.textContent = 'Sending…';
+      msg.className = 'form-msg';
+
+      const name  = document.getElementById('fname').value;
+      const phone = document.getElementById('fphone').value;
+      const email = document.getElementById('femail').value;
+      const type  = document.getElementById('ftype').value;
+      const proj  = document.getElementById('fmsg').value;
+
+      try {
+        await emailjs.send(EJS_SERVICE, EJS_TEMPLATE, {
+          subject: '🎬 New Project Enquiry from ' + name + ' — Shanmukha Creations',
+          message:
+            'New enquiry from your website!\n\n' +
+            'Name: ' + name + '\n' +
+            'Phone: ' + (phone || 'Not provided') + '\n' +
+            'Email: ' + email + '\n' +
+            'Service: ' + (type || 'Not selected') + '\n\n' +
+            'Project Details:\n' + proj
+        });
+        msg.className = 'form-msg success';
+        msg.textContent = '✓ Message sent! I\'ll get back to you soon.';
+        e.target.reset();
+      } catch(err) {
+        msg.className = 'form-msg error';
+        msg.textContent = '✗ Something went wrong. Please email me directly.';
+      }
+
+      btn.disabled = false;
+      text.textContent = 'Send Message';
+    });
+  </script>
+</body>
+</html>
